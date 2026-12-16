@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use moop-orgdb, please cite it using the metadata below."
+type: software
+title: "moop-orgdb: R OrgDb packages for MOOP gene sets"
+abstract: >-
+  Builds one R/Bioconductor OrgDb package per MOOP gene set, for GO
+  enrichment analysis, from the GO terms on MOOP's gene pages. Part of MOOP,
+  the Multi-Organism Omics Platform.
+authors:
+  - given-names: "Sofia M. C."
+    family-names: Robb
+    orcid: "https://orcid.org/0000-0002-3528-5267"
+    affiliation: "Stowers Institute for Medical Research"
+repository-code: "https://github.com/MOOPGDB/moop-orgdb"
+license: MIT
+keywords:
+  - Gene Ontology
+  - GO enrichment
+  - Bioconductor
+  - OrgDb
+  - MOOP
