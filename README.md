@@ -5,6 +5,20 @@ The GO terms come from MOOP's gene-page GO files. The packages are not shipped t
 
 This is part of MOOP. It reads a MOOP build data folder; it is not useful on its own.
 
+## Where this fits in MOOP
+
+<!-- The same table is in every MOOP tool repo; keep them in step. -->
+moop-pipeline builds each gene set (`organism.sqlite` and its files) and ships it to the site with copy2moop.
+
+| Repo | Needs moop-pipeline results | moop-pipeline uses its results | Run it |
+|---|---|---|---|
+| moop-oma | — | ✓ names (human orthologs) and GO terms | before the gene set is built |
+| moop-rosettastone | ✓ gene sets, names, organism.sqlite (MOOP mode) | ✓ crosswalk.sqlite, shipped by copy2moop | after all of an organism's gene sets are built |
+| moop-expression | ✓ the built gene set | ✓ expression bundles, shipped by copy2moop | after the gene set is built |
+| **moop-orgdb** (this repo) | **✓ features.tsv and the GO files** | **— (not shipped)** | **after the gene set is built** |
+
+✓ = yes, — = no. moop-oma also calls moop-pipeline's `find_reference_genome.pl` (`MOOP_PIPELINE` in `oma.conf`).
+
 ## Requirements
 
 - A MOOP build data folder (`DATA_ROOT`) with the files below.
