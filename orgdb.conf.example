@@ -1,0 +1,11 @@
+# OrgDb settings (bash syntax). Copy to orgdb.conf next to the scripts (git-ignored) and edit,
+# or point ORGDB_CONF at another file.
+
+# MOOP build data: <DATA_ROOT>/<Organism>/<assembly>/<gene_set>/features.tsv
+DATA_ROOT=/path/to/build_and_load_db/data
+# Output: <ORGDB_ROOT>/<Organism>/<assembly>/<gene_set>/
+ORGDB_ROOT=/path/to/orgdb
+# Slurm log folder for submit_orgdb.sh
+LOG_DIR=$ORGDB_ROOT/logs
+# R with AnnotationForge, GO.db and jsonlite ('' = R already on the PATH)
+R_MODULE=R/4.4.1
