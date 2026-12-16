@@ -54,4 +54,33 @@ df <- data.frame(
   source = "MOOP"
 )
 write_json(df, file.path(out_dir, json_name), dataframe = "columns", pretty = TRUE)
+
+# README.txt in the output folder: what was built, from which files, and the GO versions used
+summary_lines <- readLines(file.path(tab_dir, "summary.txt"))
+readme <- c(
+  paste0("OrgDb for ", meta$genus, " ", meta$species, ", gene set ", meta$gene_set,
+         " on assembly ", meta$assembly, " (NCBI taxon ", meta$taxon_id, ")"),
+  paste0("Built: ", format(Sys.time(), "%Y-%m-%d %H:%M"), " by moop-orgdb ", Sys.getenv("ORGDB_VERSION", "unknown")),
+  "",
+  "GO versions",
+  paste0("  GO release (go-basic.obo):  ", meta$go_obo_version),
+  paste0("  GO.db in R:                 ", as.character(packageVersion("GO.db")),
+         "  (terms newer than this GO.db are dropped by AnnotationForge)"),
+  "",
+  "GO terms from the MOOP build data folder:",
+  paste0("  ", meta$data_dir),
+  "  InterPro2GO.iprscan.moop.tsv, PANTHER2GO.iprscan.moop.tsv, EggNOG2GO.eggnog.reduced.moop.tsv, <CODE>.OMA2GO.moop.tsv",
+  "  Per gene: all sources together, one row per term, reduced to the most specific terms (is_a).",
+  "  Evidence code IEA for every term. The source of each term is not in the OrgDb:",
+  "  see tables/go_by_source.tsv (gene, term, sources; before reduction).",
+  "",
+  "Counts",
+  paste0("  ", summary_lines[-1]),
+  "",
+  "Files",
+  paste0("  ", pkg_name, "/   the OrgDb package (install.packages(<dir>, repos = NULL, type = \"source\"))"),
+  paste0("  ", json_name, "   package description for a Shiny GO app (no GO terms)"),
+  "  tables/   gene_info.tsv, go.tsv (what went into the package), go_by_source.tsv, meta.json, summary.txt"
+)
+writeLines(readme, file.path(out_dir, "README.txt"))
 cat("package:", pkg_path, "\njson:   ", file.path(out_dir, json_name), "\n")

@@ -29,5 +29,6 @@ rm -f "$STAMP"
 
 if [ -n "${R_MODULE:-}" ]; then module load "$R_MODULE"; fi
 python3 -I "$HERE/prep_orgdb_tables.py" "$DATA" "$OUT/tables"
-Rscript "$HERE/make_orgdb.R" "$OUT/tables" "$OUT"
+ORGDB_VERSION=$(git -C "$HERE" describe --always --dirty 2>/dev/null || echo unknown) \
+  Rscript "$HERE/make_orgdb.R" "$OUT/tables" "$OUT"
 date +%F_%T > "$STAMP"

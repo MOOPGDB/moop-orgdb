@@ -1,16 +1,29 @@
 # moop-orgdb
 
 Builds one R OrgDb package per MOOP gene set, for GO enrichment (clusterProfiler, or a Shiny GO app).
-The GO terms are the ones MOOP's gene pages show. The packages are not shipped to the MOOP site.
+The GO terms come from MOOP's gene-page GO files. The packages are not shipped to the MOOP site.
 
 This is part of MOOP. It reads a MOOP build data folder; it is not useful on its own.
 
 ## Requirements
 
-- A MOOP build data folder: `<Organism>/<assembly>/<gene_set>/` with `features.tsv`, `go-basic.obo`
-  and the `*2GO*.moop.tsv` files, and `<Organism>/organism.json`.
+- A MOOP build data folder (`DATA_ROOT`) with the files below.
 - Python 3; R with AnnotationForge, GO.db and jsonlite.
 - Slurm, for `submit_orgdb.sh`.
+
+## Input files
+
+Read from `<DATA_ROOT>/<Organism>/<assembly>/<gene_set>/`. These are MOOP's final files: the GO terms the gene pages show.
+
+| File | What is taken from it |
+|---|---|
+| `features.tsv` | genes; transcript/protein -> gene; gene symbol and description |
+| `InterPro2GO.iprscan.moop.tsv` | GO from InterProScan |
+| `PANTHER2GO.iprscan.moop.tsv` | GO from PANTHER |
+| `EggNOG2GO.eggnog.reduced.moop.tsv` | GO from eggNOG, reduced file only (the full eggNOG GO file is not read) |
+| `<CODE>.OMA2GO.moop.tsv` | GO from OMA |
+| `go-basic.obo` | the GO graph: term parents (for the reduction), obsolete terms, alternative ids; its release is recorded in each output's `README.txt` |
+| `../../organism.json` | genus, species, taxon id |
 
 ## Set up
 
@@ -32,8 +45,9 @@ Output, per gene set: `<ORGDB_ROOT>/<Organism>/<assembly>/<gene_set>/`
 | File | What |
 |---|---|
 | `org.<G><species>.<GeneSet>.eg.db/` | the OrgDb package |
-| `<Genus_species>.<gene_set>.go.json` | GO per gene, for a Shiny GO app |
-| `tables/` | gene and GO tables, with `summary.txt` |
+| `<Genus_species>.<gene_set>.go.json` | package description for a Shiny GO app (path, species, gene set; no GO terms) |
+| `README.txt` | what was built, GO versions, counts |
+| `tables/` | gene and GO tables (`go_by_source.tsv`: sources per term), `summary.txt` |
 
 ## Use in R
 
@@ -48,9 +62,24 @@ Keys are MOOP gene ids; SYMBOL and GENENAME are MOOP's gene names.
 
 ## Method
 
-- GO from InterPro2GO, PANTHER2GO, eggNOG (reduced file) and OMA, as in MOOP.
-- Rows are per transcript; they are moved onto their gene, so each gene counts once.
-- Each gene keeps only its most specific terms: a term is dropped when one of its `is_a` descendants
-  is also on that gene. Obsolete and unknown terms are dropped. The GO graph is the gene set's own `go-basic.obo`.
+- GO from InterPro, PANTHER, eggNOG (reduced file) and OMA.
+- Rows are per transcript or protein; they are moved onto their gene, so each gene counts once.
+- A term given by several sources becomes one row for that gene.
+- The terms of all sources together are reduced to each gene's most specific terms: a term is dropped when one of
+  its `is_a` descendants is also on that gene. This is done for every source, not only eggNOG (whose file is already
+  reduced in MOOP). Obsolete terms and terms not in `go-basic.obo` are dropped.
 - Evidence code IEA for every term.
 - GO terms newer than the installed GO.db are dropped by AnnotationForge.
+- Enrichment is not affected by the reduction: the OrgDb also holds every term's ancestors (`GOALL`), which
+  clusterProfiler uses.
+
+## Sources of a term
+
+The OrgDb has no source column, so enrichment results do not show which source gave a term.
+The sources are in `tables/go_by_source.tsv` (gene, term, sources such as `InterPro,OMA`; before reduction).
+An enriched term is often an ancestor of the term a gene has; its source is then that of the more specific term below it.
+
+## GO versions
+
+Each output folder has a `README.txt` with the GO release (`go-basic.obo`), the GO.db version in R, the
+input folder, counts, and the moop-orgdb version that built it.

@@ -5,12 +5,13 @@ Usage: prep_orgdb_tables.py <gene set data dir> <output dir>
   data dir: <MOOP build data>/<Organism>/<assembly>/<gene_set>
   (its ../../organism.json gives genus, species, taxon_id)
 
-GO comes from MOOP's final files (the same terms the gene pages show):
+GO comes from MOOP's final files (the terms the gene pages show):
   InterPro2GO.iprscan, PANTHER2GO.iprscan, EggNOG2GO.eggnog.reduced (NOT the full eggNOG file), *.OMA2GO  (.moop.tsv)
-Rows there are per transcript; they are moved onto their gene (features.tsv), so each gene counts once.
-Then, like the old CreateOrgFile.r + reduce_goterms.py, each gene keeps only its most specific terms:
-a term is dropped when one of its is_a descendants is also on that gene; obsolete and unknown terms are dropped.
-The GO graph is the gene set's own go-basic.obo (the one MOOP used).
+Rows there are per transcript or protein; they are moved onto their gene (features.tsv: protein -> cds -> mRNA -> gene).
+A term given by several sources becomes one gene-term row (sources kept in go_by_source.tsv only).
+Then, like the old CreateOrgFile.r + reduce_goterms.py, the terms of ALL sources together are reduced to each gene's
+most specific ones: a term is dropped when one of its is_a descendants is also on that gene; obsolete terms and
+terms not in go-basic.obo are dropped. The GO release (go-basic.obo data-version) goes into meta.json and summary.txt.
 
 Writes: gene_info.tsv (GID SYMBOL GENENAME, every gene), go.tsv (GID GO EVIDENCE=IEA, reduced),
         go_by_source.tsv (GID GO SOURCE, before reduction), meta.json, summary.txt
@@ -73,6 +74,7 @@ def main():
     # genes and transcript -> gene
     genes = collections.OrderedDict()   # gene id -> (symbol, description)
     to_gene = {}
+    parent_of = {}   # feature id -> parent id
     with open(os.path.join(data, 'features.tsv')) as fh:
         for line in fh:
             if line.startswith('#'):
@@ -86,8 +88,16 @@ def main():
             if ftype == 'gene':
                 genes[fid] = (sym, desc)
                 to_gene[fid] = fid
-            elif ptype == 'gene':
-                to_gene[fid] = parent
+            elif parent:
+                parent_of[fid] = parent
+    # any feature -> its gene, through its parents (RefSeq: protein -> cds -> mRNA -> gene)
+    for fid in parent_of:
+        seen, up = set(), fid
+        while up in parent_of and up not in seen and up not in genes:
+            seen.add(up)
+            up = parent_of[up]
+        if up in genes:
+            to_gene[fid] = up
 
     # GO terms per gene, with their sources
     files = [(os.path.join(data, f), s) for f, s in SOURCES]
