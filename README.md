@@ -42,15 +42,18 @@ Read from `<DATA_ROOT>/<Organism>/<assembly>/<gene_set>/`. These are MOOP's fina
 
 ## Set up
 
+Settings live in a working folder, not in the repo. Every script reads `./orgdb.conf` from the folder you run it in, or the file given with `-c FILE` (`lib/conf.sh`, the same rule as every MOOP tool).
+
 ```bash
-cp orgdb.conf.example orgdb.conf     # fill in the paths
+mkdir -p <working folder> && cd <working folder>
+cp <repo>/orgdb.conf.example orgdb.conf     # fill in the paths
 ```
 
 ## Run
 
 ```bash
-bash make_orgdb.sh <data root>/<Organism>/<assembly>/<gene_set>   # one gene set
-bash submit_orgdb.sh                                              # every gene set, as a Slurm job
+bash <repo>/make_orgdb.sh <data root>/<Organism>/<assembly>/<gene_set>   # one gene set
+bash <repo>/submit_orgdb.sh                                        # every gene set, as a Slurm job
 ```
 
 Only gene sets whose inputs (or these scripts) changed since their last build are rebuilt. `FORCE=1` rebuilds.

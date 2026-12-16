@@ -1,5 +1,5 @@
-# OrgDb settings (bash syntax). Copy to orgdb.conf next to the scripts (git-ignored) and edit,
-# or point ORGDB_CONF at another file.
+# OrgDb settings (bash syntax). Copy to orgdb.conf in your working folder (not next to the scripts) and edit;
+# run the scripts from that folder, or give -c FILE.
 
 # MOOP build data: <DATA_ROOT>/<Organism>/<assembly>/<gene_set>/features.tsv
 DATA_ROOT=/path/to/build_and_load_db/data
