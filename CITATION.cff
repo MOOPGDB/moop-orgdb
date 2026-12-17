@@ -4,8 +4,8 @@ type: software
 title: "moop-orgdb: R OrgDb packages for MOOP gene sets"
 abstract: >-
   Builds one R/Bioconductor OrgDb package per MOOP gene set, for GO
-  enrichment analysis, from the GO terms on MOOP's gene pages. Part of MOOP,
-  the Multi-Organism Omics Platform.
+  enrichment analysis, from the GO terms on MOOP's gene pages. Part of MOOP
+  (Many Organisms One Platform).
 authors:
   - given-names: "Sofia M. C."
     family-names: Robb
