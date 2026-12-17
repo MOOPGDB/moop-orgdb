@@ -2,7 +2,7 @@
 # run the scripts from that folder, or give -c FILE.
 
 # MOOP build data: <DATA_ROOT>/<Organism>/<assembly>/<gene_set>/features.tsv
-DATA_ROOT=/path/to/build_and_load_db/data
+DATA_ROOT=/path/to/moop/data
 # Output: <ORGDB_ROOT>/<Organism>/<assembly>/<gene_set>/
 ORGDB_ROOT=/path/to/orgdb
 # Slurm log folder for submit_orgdb.sh
