@@ -99,6 +99,26 @@ def main():
         if up in genes:
             to_gene[fid] = up
 
+    # IDs MOOP rewrote (strip_id_prefix.pl): features.tsv has the new form, the GO files may have the old one.
+    # Same rule as moop-pipeline's load_annotations_sqlite.pl: the manifest .id_prefix_stripped beside the
+    # files holds '<strip>\t<add>'; an ID that does not match as it is gets <strip> replaced by <add>.
+    strip, add = '', ''
+    manifest = os.path.join(data, '.id_prefix_stripped')
+    if os.path.exists(manifest):
+        with open(manifest) as fh:
+            first = fh.readline().rstrip('\n').split('\t')
+        strip, add = first[0], (first[1] if len(first) > 1 else '')
+
+    def gene_of(fid):
+        for cand in (fid, re.sub(r'\.p\d*$', '', fid)):
+            if cand in to_gene:
+                return to_gene[cand]
+            if (strip or add) and cand.startswith(strip):
+                rewritten = add + cand[len(strip):]
+                if rewritten in to_gene:
+                    return to_gene[rewritten]
+        return None
+
     # GO terms per gene, with their sources
     files = [(os.path.join(data, f), s) for f, s in SOURCES]
     files += [(f, 'OMA') for f in sorted(glob.glob(os.path.join(data, '*.OMA2GO.moop.tsv')))]
@@ -117,7 +137,7 @@ def main():
                 fid, go = col[0].strip(), col[1].strip()
                 if not go.startswith('GO:'):
                     continue
-                gene = to_gene.get(fid) or to_gene.get(re.sub(r'\.p\d*$', '', fid))
+                gene = gene_of(fid)
                 if gene is None:
                     unmapped[source] += 1
                     continue
